@@ -1,0 +1,30 @@
+
+services:
+
+  api:
+    build: .
+    container_name: road-reflectivity-api
+    command: uvicorn api.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    environment:
+      MODEL_PATH: /app/models/best.pt
+      MODEL_VERSION: "3"
+    volumes:
+      - ./models:/app/models:ro
+    restart: unless-stopped
+
+  streamlit:
+    build: .
+    container_name: road-reflectivity-streamlit
+    command: streamlit run streamlit_app.py --server.address 0.0.0.0 --server.port 8501
+    ports:
+      - "8501:8501"
+    environment:
+      MODEL_PATH: /app/models/best.pt
+      MODEL_VERSION: "3"
+    volumes:
+      - ./models:/app/models:ro
+    depends_on:
+      - api
+    restart: unless-stopped

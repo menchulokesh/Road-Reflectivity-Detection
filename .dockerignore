@@ -1,0 +1,17 @@
+
+__pycache__/
+*.pyc
+.venv/
+venv/
+.git/
+.vscode/
+.ipynb_checkpoints/
+runs/
+artifacts/
+monitoring/data/
+*.log
+dataset/
+mlruns/
+mlflow.db
+models/
+monitoring/

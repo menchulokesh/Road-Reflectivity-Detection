@@ -1,0 +1,23 @@
+
+groups:
+  - name: road-reflectivity-alerts
+    rules:
+
+      - alert: RoadAPIUnavailable
+        expr: up{job="road-reflectivity-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Road Reflectivity API is down"
+          description: "Prometheus cannot connect to the FastAPI metrics endpoint."
+
+      - alert: RoadPredictionErrors
+        expr: increase(road_prediction_errors_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Road prediction errors detected"
+          description: "Prediction errors occurred in the last five minutes."
+

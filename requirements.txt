@@ -1,0 +1,12 @@
+
+streamlit
+ultralytics
+mlflow
+pillow
+pandas
+numpy
+fastapi
+uvicorn
+python-multipart
+prometheus-client
+requests

@@ -32,10 +32,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL_NAME = "Road-Reflectivity-YOLOv8"
 ALIAS_NAME = "champion"
 
-TRACKING_URI =TRACKING_URI = os.getenv(
+TRACKING_URI = os.getenv(
     "MLFLOW_TRACKING_URI",
     f"sqlite:///{(BASE_DIR / 'mlflow.db').as_posix()}"
 )
+
 
 MODEL_PATH = os.getenv("MODEL_PATH")
 

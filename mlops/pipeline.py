@@ -312,27 +312,31 @@ def main():
 
     run_id = log_results(metrics, save_dir)
 
+    
     approved = check_quality_gate(metrics)
 
     if approved:
-
         register_approved_model(run_id)
-
     else:
-
         print("\nCandidate was NOT registered.")
         print("Existing champion model remains unchanged.")
 
     print("\n===================================")
-    print(" PIPELINE EXECUTION COMPLETED")
+
+    if approved:
+        print("MODEL APPROVAL STATUS: APPROVED")
+        print("PIPELINE EXECUTION STATUS: SUCCESS")
+    else:
+        print("MODEL APPROVAL STATUS: REJECTED")
+        print("PIPELINE EXECUTION STATUS: SUCCESS")
+        print("QUALITY GATE FAILED.")
+        print("Candidate was NOT registered.")
+        print("Existing champion model remains unchanged.")
+
     print("===================================")
 
     return approved
 
 
 if __name__ == "__main__":
-
-    success = main()
-
-    if not success:
-        raise SystemExit(1)
+    main()

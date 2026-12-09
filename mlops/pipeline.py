@@ -12,17 +12,24 @@ from ultralytics import YOLO
 # 1. PROJECT CONFIGURATION
 # ======================================
 
+import os
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-MODEL_PATH = BASE_DIR / "models" / "best.pt"
-DATA_PATH = BASE_DIR / "dataset" / "data.yaml"
-DATABASE_PATH = BASE_DIR / "mlflow.db"
+# Use the existing project directory when supplied by GitHub Actions.
+PROJECT_DIR = Path(
+    os.getenv("PIPELINE_PROJECT_DIR", str(BASE_DIR)
+    )
+).resolve()
+
+MODEL_PATH = PROJECT_DIR / "models" / "best.pt"
+DATA_PATH = PROJECT_DIR / "dataset" / "data.yaml"
+DATABASE_PATH = PROJECT_DIR / "mlflow.db"
 
 EXPERIMENT_NAME = "Road-Reflectivity-Detection"
 REGISTERED_MODEL_NAME = "Road-Reflectivity-YOLOv8"
 
-ARTIFACT_PATH = BASE_DIR / "artifacts" / "pipeline"
-
+ARTIFACT_PATH = PROJECT_DIR / "artifacts" / "pipeline"
 IMAGE_SIZE = 640
 BATCH_SIZE = 8
 DEVICE = "cpu"

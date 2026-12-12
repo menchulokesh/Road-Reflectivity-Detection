@@ -60,7 +60,7 @@ jobs:
 
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
 
-    timeout-minutes: 60
+    timeout-minutes: 240
 
     env:
       PIPELINE_PROJECT_DIR: 'C:\Users\lokes\OneDrive\Desktop\Road_Reflectivity_Detection (2)'
@@ -98,7 +98,13 @@ jobs:
       - name: Validate Pipeline Syntax
         shell: powershell
         run: |
+          python -m py_compile mlops/train_model.py
           python -m py_compile mlops/pipeline.py
+
+      - name: Fine-tune Candidate Model
+        shell: powershell
+        run: |
+          python mlops/train_model.py
 
       - name: Run MLOps Pipeline
         shell: powershell

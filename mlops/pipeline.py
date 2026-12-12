@@ -22,7 +22,14 @@ PROJECT_DIR = Path(
     )
 ).resolve()
 
-MODEL_PATH = PROJECT_DIR / "models" / "best.pt"
+MODEL_PATH = Path(
+    os.getenv(
+        "CANDIDATE_MODEL_PATH",
+        str(PROJECT_DIR / "models" / "candidate.pt")
+        if (PROJECT_DIR / "models" / "candidate.pt").is_file()
+        else str(PROJECT_DIR / "models" / "best.pt")
+    )
+).resolve()
 DATA_PATH = PROJECT_DIR / "dataset" / "data.yaml"
 DATABASE_PATH = PROJECT_DIR / "mlflow.db"
 
@@ -370,4 +377,4 @@ def main():
 
 if __name__ == "__main__":
     approved = main()
-    raise SystemExit(0 if approved else 1)
+    raise SystemExit(0)

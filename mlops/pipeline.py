@@ -254,6 +254,7 @@ def log_results(metrics, save_dir):
 # 8. REGISTER APPROVED MODEL
 # ======================================
 
+
 def register_approved_model(run_id):
 
     client = MlflowClient()
@@ -264,11 +265,9 @@ def register_approved_model(run_id):
     }
 
     if REGISTERED_MODEL_NAME not in existing_models:
-
         client.create_registered_model(
             REGISTERED_MODEL_NAME
         )
-
         print("Registered model created.")
 
     artifact_uri = f"runs:/{run_id}/weights/best.pt"
@@ -281,12 +280,43 @@ def register_approved_model(run_id):
         run_id=run_id
     )
 
+    print("Waiting for model registration...")
+
+    client.wait_until_model_version_ready(
+        name=REGISTERED_MODEL_NAME,
+        version=version.version,
+        timeout=300
+    )
+
+    registered_version = client.get_model_version(
+        name=REGISTERED_MODEL_NAME,
+        version=version.version
+    )
+
+    if registered_version.status != "READY":
+        raise RuntimeError(
+            f"Model registration failed: {registered_version.status}"
+        )
+
     print("\nMODEL REGISTRATION SUCCESSFUL")
     print("Model:", REGISTERED_MODEL_NAME)
     print("New version:", version.version)
 
-    # Never automatically change the champion alias.
-    print("Existing champion alias was not changed.")
+    print("\nPromoting approved model to champion...")
+
+    client.set_registered_model_alias(
+        name=REGISTERED_MODEL_NAME,
+        alias="champion",
+        version=version.version
+    )
+
+    champion = client.get_model_version_by_alias(
+        name=REGISTERED_MODEL_NAME,
+        alias="champion"
+    )
+
+    print("\nCHAMPION PROMOTION SUCCESSFUL")
+    print("Champion version:", champion.version)
 
 
 # ======================================
@@ -339,4 +369,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    approved = main()
+    raise SystemExit(0 if approved else 1)

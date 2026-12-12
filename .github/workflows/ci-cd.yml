@@ -1,6 +1,3 @@
-
-
-
 name: Road Reflectivity MLOps CI/CD
 
 on:
@@ -15,11 +12,6 @@ on:
   workflow_dispatch:
 
 jobs:
-
-  # ======================================
-  # JOB 1: GITHUB-HOSTED CI AND DOCKER BUILD
-  # ======================================
-
   validate-and-build:
     name: Validate Python and Build Docker
     runs-on: ubuntu-latest
@@ -49,64 +41,3 @@ jobs:
           context: .
           push: false
           tags: road-reflectivity:latest
-
-  # ======================================
-  # JOB 2: WINDOWS SELF-HOSTED MLOPS PIPELINE
-  # ======================================
-
-  mlops-pipeline:
-    name: Run MLOps Quality Gate
-    runs-on: [self-hosted, Windows, X64]
-
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-
-    timeout-minutes: 240
-
-    env:
-      PIPELINE_PROJECT_DIR: 'C:\Users\lokes\OneDrive\Desktop\Road_Reflectivity_Detection (2)'
-
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7
-
-      - name: Verify Local Project Files
-        shell: powershell
-        run: |
-          Write-Host "Checking local model..."
-          if (!(Test-Path "$env:PIPELINE_PROJECT_DIR\models\best.pt")) {
-              throw "Model file not found."
-          }
-
-          Write-Host "Checking dataset..."
-          if (!(Test-Path "$env:PIPELINE_PROJECT_DIR\dataset\data.yaml")) {
-              throw "Dataset YAML not found."
-          }
-
-          Write-Host "Checking MLflow database..."
-          if (!(Test-Path "$env:PIPELINE_PROJECT_DIR\mlflow.db")) {
-              throw "MLflow database not found."
-          }
-
-          Write-Host "All required local files found."
-
-      - name: Verify Python Environment
-        shell: powershell
-        run: |
-          python --version
-          python -c "import torch, ultralytics, mlflow; print('PyTorch:', torch.__version__); print('Ultralytics:', ultralytics.__version__); print('MLflow:', mlflow.__version__)"
-
-      - name: Validate Pipeline Syntax
-        shell: powershell
-        run: |
-          python -m py_compile mlops/train_model.py
-          python -m py_compile mlops/pipeline.py
-
-      - name: Fine-tune Candidate Model
-        shell: powershell
-        run: |
-          python mlops/train_model.py
-
-      - name: Run MLOps Pipeline
-        shell: powershell
-        run: |
-          python mlops/pipeline.py

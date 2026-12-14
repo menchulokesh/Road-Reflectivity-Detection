@@ -1,5 +1,33 @@
 ﻿# Road Reflectivity Detection using YOLOv8
 
+## Architecture
+
+```mermaid
+flowchart TD
+    A["Road Image Dataset<br/>Day and Night Images"] --> B["Dataset Validation<br/>Annotation and Quality Checks"]
+    B --> C["YOLOv8 Model Training"]
+    C --> D["Model Evaluation<br/>Precision, Recall, mAP50, mAP50-95"]
+    D --> E["MLflow Experiment Tracking"]
+    E --> F{"Model Quality Gates"}
+
+    F -->|Passed| G["MLflow Model Registry<br/>Champion Model"]
+    F -->|Failed| H["Reject Candidate<br/>Keep Existing Champion"]
+
+    G --> I["FastAPI Prediction Service"]
+    I --> J["Streamlit Web Application"]
+
+    I --> K["Prometheus Metrics"]
+    K --> L["Grafana Monitoring"]
+
+    M["Docker Compose"] --> I
+    M --> J
+    M --> K
+    M --> L
+
+    N["GitHub Actions CI/CD"] --> O["Python Validation"]
+    O --> P["Docker Image Build"]
+```
+
 
 
 ## Project Overview

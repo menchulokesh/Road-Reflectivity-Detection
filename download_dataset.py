@@ -1,8 +1,16 @@
 
+
 from roboflow import Roboflow
 import os
+from pathlib import Path
 
-API_KEY = "mzChgmZrPVxLqaHDXQMD"
+# Read API key securely from environment
+API_KEY = os.getenv("ROBOFLOW_API_KEY")
+if not API_KEY:
+    raise ValueError(
+        "ROBOFLOW_API_KEY is missing. "
+        "Set it in your environment before running this script."
+    )
 
 try:
     print("Connecting to Roboflow...")
@@ -15,7 +23,7 @@ try:
 
     version = project.version(1)
 
-    print("Starting actual dataset download...")
+    print("Starting dataset download...")
 
     dataset = version.download(
         "yolov8",
@@ -26,8 +34,7 @@ try:
     print("\nDownload completed!")
     print("Location:", dataset.location)
 
-    # Verify dataset
-    base = dataset.location
+    base = Path(dataset.location)
 
     folders = [
         "train/images",
@@ -40,17 +47,20 @@ try:
 
     print("\nDATASET VERIFICATION")
 
+    all_found = True
+
     for folder in folders:
-        path = os.path.join(base, folder)
-        status = os.path.isdir(path)
+        status = (base / folder).is_dir()
         print(f"{folder}: {'FOUND' if status else 'MISSING'}")
 
-    if all(os.path.isdir(os.path.join(base, f)) for f in folders):
+        if not status:
+            all_found = False
+
+    if all_found:
         print("\nSUCCESS: Dataset is ready for YOLO!")
     else:
         print("\nWARNING: Some dataset folders are missing.")
 
 except Exception as e:
     print("\nDOWNLOAD ERROR:", str(e))
-
-
+    raise

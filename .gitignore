@@ -21,3 +21,10 @@ monitoring/data/
 
 api/monitoring/*.exe
 monitoring/*.exe
+
+data/
+
+# Local backup files - do not publish
+.github/workflows/ci-cd_backup.yml
+mlops/pipeline_backup.py
+mlops/pipeline_before_candidate_fix.py
